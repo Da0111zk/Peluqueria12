@@ -42,3 +42,7 @@ springdoc:
 app:
   jwt:
     secret: ${JWT_SECRET}
+aws:
+  region: ${AWS_REGION:us-east-1}
+  sqs:
+    queue-url: ${AWS_SQS_QUEUE_URL:https://sqs.us-east-1.amazonaws.com/891376987324/peluqueria-notificaciones}
