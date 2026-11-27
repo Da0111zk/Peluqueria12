@@ -30,6 +30,7 @@ public class AgendaService {
     private final WebClient webClientTipoServicio;
     private final WebClient webClientCliente;
     private final WebClient webClientNotificacion;
+    private final SqsService sqsService;
  
     private AgendaResponseDTO mapToDTO(Agenda a) {
         return new AgendaResponseDTO(
@@ -170,8 +171,11 @@ public class AgendaService {
             dto.getEstadoCita()
         );
         Agenda guardada = repository.save(agenda);
+
         notificar("CONFIRMACION_RESERVA", guardada);
-        return mapToDTO(guardada);
+        enviarEventoSqs("CONFIRMACION_RESERVA", guardada);
+
+         return mapToDTO(guardada);
     }
  
     public Optional<AgendaResponseDTO> actualizar(Integer idAgenda, AgendaRequestDTO dto) {
@@ -204,6 +208,7 @@ public class AgendaService {
             Agenda actualizada = repository.save(existente);
             if (esCancelada(actualizada.getEstadoCita())) {
                 notificar("CANCELACION", actualizada);
+                enviarEventoSqs("CANCELACION", actualizada);
             }
             return mapToDTO(actualizada);
         });
@@ -212,4 +217,17 @@ public class AgendaService {
     public void eliminar(Integer idAgenda) {
         repository.deleteById(idAgenda);
     }
+    private void enviarEventoSqs(String tipo, Agenda a) {
+    sqsService.enviarMensaje(java.util.Map.of(
+        "tipo", tipo,
+        "idAgenda", a.getIdAgenda(),
+        "rutCliente", a.getRutCliente(),
+        "fecha", a.getFecha(),
+        "horaInicio", a.getHoraInicio(),
+        "estadoCita", a.getEstadoCita()
+    ));
 }
+
+}
+
+
