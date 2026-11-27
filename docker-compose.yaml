@@ -46,7 +46,7 @@ services:
 
   tiposervicio:
     <<: *servicio
-    build: ./tiposervicio
+    build: ./tipoServicio
     ports:
       - "8081:8081"
     environment:
@@ -64,7 +64,7 @@ services:
 
   disponibilidadprofesional:
     <<: *servicio
-    build: ./disponibilidadprofesional
+    build: ./disponibilidadProfesional
     ports:
       - "8083:8083"
     environment:
