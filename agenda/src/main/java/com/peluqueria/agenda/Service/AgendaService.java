@@ -182,6 +182,8 @@ public class AgendaService {
         return repository.findById(idAgenda).map(existente -> {
             boolean cancelando = esCancelada(dto.getEstadoCita());
             boolean reactivando = esCancelada(existente.getEstadoCita()) && !cancelando;
+            boolean cancelandoAhora = cancelando
+            && !esCancelada(existente.getEstadoCita());
  
             boolean cambioHorario = !Objects.equals(existente.getRutProfesional(), dto.getRutProfesional())
                 || !Objects.equals(existente.getFecha(), dto.getFecha())
@@ -206,7 +208,7 @@ public class AgendaService {
             existente.setRutCliente(dto.getRutCliente());
             existente.setEstadoCita(dto.getEstadoCita());
             Agenda actualizada = repository.save(existente);
-            if (esCancelada(actualizada.getEstadoCita())) {
+            if (cancelandoAhora) {
                 notificar("CANCELACION", actualizada);
                 enviarEventoSqs("CANCELACION", actualizada);
             }
